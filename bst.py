@@ -1,8 +1,8 @@
-"""A small binary search tree implementation."""
+"""기본 이진 탐색 트리 구현입니다."""
 
 
 class BSTNode:
-    """A node in a binary search tree."""
+    """이진 탐색 트리의 노드입니다."""
 
     __slots__ = ("key", "left", "right")
 
@@ -13,7 +13,7 @@ class BSTNode:
 
 
 class BinarySearchTree:
-    """An unbalanced binary search tree."""
+    """균형 조정을 하지 않는 이진 탐색 트리입니다."""
 
     __slots__ = ("root",)
 
@@ -21,10 +21,9 @@ class BinarySearchTree:
         self.root = None
 
     def insert(self, key):
-        """Insert ``key`` if it is not already present.
+        """중복되지 않은 ``key``를 삽입합니다.
 
-        Returns True when the key was inserted and False otherwise.
-        Duplicate keys are ignored.
+        삽입하면 True, 이미 존재하면 False를 반환합니다.
         """
         if self.root is None:
             self.root = BSTNode(key)
@@ -46,14 +45,13 @@ class BinarySearchTree:
                 current = current.right
 
     def contains(self, key):
-        """Return whether ``key`` is present."""
+        """``key``가 트리에 있는지 반환합니다."""
         return self._search(self.root, key)
 
     def delete(self, key):
-        """Delete ``key`` if it exists.
+        """존재하는 ``key``를 삭제합니다.
 
-        Returns True when the key was found and removed, and False when
-        the key was absent.
+        삭제하면 True, 키가 없으면 False를 반환합니다.
         """
         if self.root is None:
             return False
@@ -62,7 +60,7 @@ class BinarySearchTree:
         return deleted
 
     def inorder(self):
-        """Return values in ascending order."""
+        """값을 오름차순으로 반환합니다."""
         result = []
         self._inorder(self.root, result)
         return result
@@ -80,10 +78,9 @@ class BinarySearchTree:
         return self._search(node.right, key)
 
     def _delete_node(self, node, key):
-        """Delete ``key`` from the subtree rooted at ``node``.
+        """``node``를 루트로 하는 하위 트리에서 ``key``를 삭제합니다.
 
-        Returns a ``(new_subtree_root, deleted)`` pair. The boolean tracks
-        whether the key was actually present.
+        ``(새 하위 트리 루트, 삭제 여부)`` 쌍을 반환합니다.
         """
         if node is None:
             return None, False
