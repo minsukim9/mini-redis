@@ -1,51 +1,48 @@
-# Stack, Queue, and Deque
+# 스택, 큐, 덱
 
-These three structures are among the most fundamental linear containers. They differ only in which end is allowed for insertion and removal.
+세 자료구조는 값을 넣고 꺼낼 수 있는 위치에 따라 구분되는 대표적인 선형 자료구조입니다.
 
-## Stack (LIFO)
+## 스택: 후입선출
 
-A stack follows the *last in, first out* rule. The newest element is removed first.
+스택은 가장 나중에 넣은 값을 가장 먼저 꺼내는 LIFO 구조입니다.
 
-Operations:
+주요 연산은 다음과 같습니다.
 
-- `push(value)` inserts at the top.
-- `pop()` removes the top and returns its value.
-- `peek()` returns the top without removing it.
+- `push(value)`: 맨 위에 값을 추가합니다.
+- `pop()`: 맨 위의 값을 삭제해 반환합니다.
+- `peek()`: 맨 위의 값을 삭제하지 않고 반환합니다.
 
-An implementation can use a dynamic array: append at the logical top and remove from the logical top. Insertion and removal at the end are O(1) amortized. A linked list also works, but for this project the dynamic array implementation is simpler.
+이 프로젝트에서는 동적 배열의 논리적 끝을 스택의 맨 위로 사용합니다. 끝에서 수행하는 삽입과 삭제는 분할 상환 기준 O(1)입니다.
 
-## Queue (FIFO)
+## 큐: 선입선출
 
-A queue follows the *first in, first out* rule: the oldest element is removed first.
+큐는 가장 먼저 넣은 값을 가장 먼저 꺼내는 FIFO 구조입니다.
 
-Operations:
+주요 연산은 다음과 같습니다.
 
-- `enqueue(value)` adds to the back.
-- `dequeue()` removes from the front and returns the value.
-- `peek()` returns the front value without removing it.
+- `enqueue(value)`: 뒤쪽에 값을 추가합니다.
+- `dequeue()`: 앞쪽의 값을 삭제해 반환합니다.
+- `peek()`: 앞쪽의 값을 삭제하지 않고 반환합니다.
 
-One straightforward implementation keeps a dynamic array plus a read index. `enqueue` appends to the array; `dequeue` reads the element at the current index and advances the index. This is O(1) per operation, though the consumed prefix is not reclaimed unless a separate compaction step is added. A linked list with head and tail pointers is another common approach.
+이 프로젝트에서는 동적 배열과 읽기 위치를 함께 사용합니다. `enqueue`는 배열 끝에 값을 추가하고 `dequeue`는 현재 읽기 위치의 값을 반환한 뒤 위치를 전진시킵니다. 큐를 모두 비우면 배열을 정리하고 읽기 위치를 0으로 되돌려 소비한 객체의 참조를 남기지 않습니다.
 
-## Deque
+## 덱
 
-A deque (double-ended queue) supports insertion and removal at both ends:
+덱은 양쪽 끝에서 삽입과 삭제를 지원합니다.
 
-- `append(value)` and `appendleft(value)`
-- `pop()` and `popleft()`
-- `peek()` and `peekleft()` optionally
+- `append(value)`, `appendleft(value)`: 오른쪽 또는 왼쪽에 추가합니다.
+- `pop()`, `popleft()`: 오른쪽 또는 왼쪽에서 삭제합니다.
 
-A Python list used for the implementation can support both ends with `append`/`pop` and `insert(0)`/`pop(0)`. The array-based approach is simple but shifting elements for the left end is O(n). A circular buffer or a doubly linked list is preferable when both-end operations need to be strictly O(1). This project uses the simple list-based version for demonstration.
+현재 구현은 학습 목적의 Python 리스트를 사용합니다. 오른쪽 연산은 분할 상환 기준 O(1)이지만, 왼쪽 연산은 값을 이동해야 하므로 O(n)입니다. 양쪽 연산의 O(1)이 필요하다면 원형 버퍼나 이중 연결 리스트가 더 적합합니다.
 
-## Relation to command history
+## 명령 기록과의 관계
 
-A stack is useful for undo/redo style operations. A queue is useful for ordered delivery such as log pipelines or command history. A deque combines both behaviors and is useful for cached recent-item lists, sliding windows, and bidirectional traversal. These examples are intentionally kept separate from the hash-map/LRU core so the lower-level designs remain independent.
+스택은 실행 취소와 다시 실행에 적합합니다. 큐는 로그나 메시지를 입력 순서대로 처리할 때 유용합니다. 덱은 최신 항목과 가장 오래된 항목을 모두 다루는 최근 기록, 슬라이딩 윈도우 등에 적합합니다.
 
-## Complexity summary
+## 시간 복잡도
 
-| Structure | Insert | Remove | Access |
+| 자료구조 | 삽입 | 삭제 | 조회 |
 | --- | --- | --- | --- |
-| Stack | O(1) amortized | O(1) | O(1) |
-| Queue (array + cursor) | O(1) amortized | O(1) | O(1) |
-| Deque (list) | O(1) amortized at right, O(n) at left | O(1) at right, O(n) at left | O(1) |
-
-For the application's command history example, a stack provides the most direct undo semantics; a deque becomes useful when both the most recent and the oldest commands must be inspected.
+| 스택 | 분할 상환 O(1) | O(1) | O(1) |
+| 큐 | 분할 상환 O(1) | O(1) | O(1) |
+| 덱 | 오른쪽 O(1), 왼쪽 O(n) | 오른쪽 O(1), 왼쪽 O(n) | O(1) |
