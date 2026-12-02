@@ -1,6 +1,6 @@
 """스택, 큐, 덱의 기본 동작을 구현합니다."""
 
-from dynamic_array import DynamicArray
+from .dynamic_array import DynamicArray
 
 
 class Stack:
