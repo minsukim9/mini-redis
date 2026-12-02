@@ -1,10 +1,10 @@
 import unittest
 
-from binary_tree import BinaryTree, TreeNode
-from bst import BinarySearchTree
-from dynamic_array import DynamicArray
-from pubsub import PubSubManager
-from stack_queue_deque import Deque, Queue, Stack
+from modules.binary_tree import BinaryTree, TreeNode
+from modules.bst import BinarySearchTree
+from modules.dynamic_array import DynamicArray
+from modules.pubsub import PubSubManager
+from modules.stack_queue_deque import Deque, Queue, Stack
 
 
 class DynamicArrayTests(unittest.TestCase):
