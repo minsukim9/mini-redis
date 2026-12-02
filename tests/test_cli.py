@@ -3,9 +3,9 @@ import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
-from cli import CommandProcessor, run_repl, tokenize
-from engine import MiniRedis
-from pubsub import PubSubManager
+from modules.cli import CommandProcessor, run_repl, tokenize
+from modules.engine import MiniRedis
+from modules.pubsub import PubSubManager
 
 
 class CliTests(unittest.TestCase):
