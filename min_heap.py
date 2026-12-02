@@ -1,12 +1,11 @@
-"""A minimal binary min-heap.
+"""기본 이진 최소 힙 구현입니다.
 
-This module intentionally implements the heap operations directly instead of
-using Python's ``heapq`` module.
+Python의 ``heapq``를 사용하지 않고 힙 연산을 직접 구현합니다.
 """
 
 
 class MinHeap:
-    """A min-heap backed by a dynamic array."""
+    """동적 배열을 기반으로 한 최소 힙입니다."""
 
     def __init__(self, values=None):
         self._items = []
@@ -16,16 +15,16 @@ class MinHeap:
 
     @property
     def size(self):
-        """Return the number of elements in the heap."""
+        """힙에 들어 있는 원소 수를 반환합니다."""
         return len(self._items)
 
     def push(self, value):
-        """Push ``value`` onto the heap and restore the heap invariant."""
+        """``value``를 추가하고 힙 불변식을 복원합니다."""
         self._items.append(value)
         self._heapify_up(len(self._items) - 1)
 
     def pop(self):
-        """Remove and return the smallest element."""
+        """가장 작은 원소를 삭제해 반환합니다."""
         if not self._items:
             raise IndexError("pop from an empty min-heap")
         smallest = self._items[0]
@@ -36,13 +35,13 @@ class MinHeap:
         return smallest
 
     def peek(self):
-        """Return the smallest element without removing it."""
+        """가장 작은 원소를 삭제하지 않고 반환합니다."""
         if not self._items:
             raise IndexError("peek from an empty min-heap")
         return self._items[0]
 
     def _heapify_up(self, index):
-        """Move the element at ``index`` upward until heap order is restored."""
+        """``index``의 원소를 위로 이동해 힙 순서를 복원합니다."""
         while index > 0:
             parent = (index - 1) // 2
             if self._items[parent] <= self._items[index]:
@@ -54,7 +53,7 @@ class MinHeap:
             index = parent
 
     def _heapify_down(self, index):
-        """Move the element at ``index`` downward until heap order is restored."""
+        """``index``의 원소를 아래로 이동해 힙 순서를 복원합니다."""
         length = len(self._items)
         while True:
             left = index * 2 + 1
