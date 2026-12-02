@@ -1,7 +1,17 @@
-import time
 import unittest
 
 from engine import MemoryLimitError, MiniRedis
+
+
+class FakeClock:
+    def __init__(self, now=1000.0):
+        self.now = now
+
+    def __call__(self):
+        return self.now
+
+    def advance(self, seconds):
+        self.now += seconds
 
 
 class MiniRedisCoreTests(unittest.TestCase):
@@ -31,12 +41,12 @@ class MiniRedisCoreTests(unittest.TestCase):
     def test_lru_eviction_count_and_bytes(self):
         store = MiniRedis()
         store.set_max_memory(10)
-        store.set_value("a", "aa")  # 3 bytes
-        store.set_value("b", "bb")  # 3 bytes
-        store.set_value("c", "cc")  # 3 bytes
+        store.set_value("a", "aa")  # 3바이트
+        store.set_value("b", "bb")  # 3바이트
+        store.set_value("c", "cc")  # 3바이트
         self.assertEqual(9, store.used_memory)
 
-        store.set_value("d", "dd")  # 3 bytes; current total 12
+        store.set_value("d", "dd")  # 3바이트, 현재 합계 12바이트
         self.assertEqual(9, store.used_memory)
         self.assertIsNone(store.get_value("a"))
         self.assertEqual("bb", store.get_value("b"))
@@ -76,11 +86,12 @@ class MiniRedisCoreTests(unittest.TestCase):
         self.assertEqual(6, store.used_memory)
 
     def test_ttl_removal_and_no_lru_promotion(self):
-        store = MiniRedis()
+        clock = FakeClock()
+        store = MiniRedis(clock=clock)
         store.set_value("expire", "value")
-        self.assertEqual(1, store.expire("expire", 0.05))
-        self.assertEqual(1, store.remaining_ttl("expire"))
-        time.sleep(0.08)
+        self.assertEqual(1, store.expire("expire", 5))
+        self.assertEqual(5, store.remaining_ttl("expire"))
+        clock.advance(5)
         self.assertIsNone(store.get_value("expire"))
         self.assertEqual(-2, store.remaining_ttl("expire"))
         self.assertEqual(0, store.key_exists("expire"))
@@ -94,22 +105,24 @@ class MiniRedisCoreTests(unittest.TestCase):
         self.assertEqual("new", store.get_value("key"))
 
     def test_collection_queries_purge_expired_entries(self):
-        store = MiniRedis()
+        clock = FakeClock()
+        store = MiniRedis(clock=clock)
         store.set_value("expired", "value")
         store.set_value("live", "value")
-        store.expire("expired", 0.02)
-        time.sleep(0.04)
+        store.expire("expired", 2)
+        clock.advance(2)
 
         self.assertEqual(1, store.database_size())
         self.assertEqual(["live"], store.all_keys())
         self.assertEqual((9, 0, 0), store.memory_info())
 
     def test_stale_ttl_event_does_not_remove_newer_expiry(self):
-        store = MiniRedis()
+        clock = FakeClock()
+        store = MiniRedis(clock=clock)
         store.set_value("key", "value")
-        store.expire("key", 0.02)
+        store.expire("key", 2)
         store.expire("key", 60)
-        time.sleep(0.04)
+        clock.advance(2)
 
         self.assertEqual(1, store.database_size())
         self.assertEqual("value", store.get_value("key"))
@@ -131,6 +144,26 @@ class MiniRedisCoreTests(unittest.TestCase):
         store.set_max_memory(3)
         with self.assertRaises(MemoryLimitError):
             store.set_value("key", "value")
+
+    def test_memory_metrics_are_read_only(self):
+        store = MiniRedis()
+        with self.assertRaises(AttributeError):
+            store.used_memory = 1
+        with self.assertRaises(AttributeError):
+            store.maxmemory = 1
+        with self.assertRaises(AttributeError):
+            store.evicted_keys = 1
+
+    def test_expiration_does_not_increment_eviction_count(self):
+        clock = FakeClock()
+        store = MiniRedis(clock=clock)
+        store.set_value("key", "value")
+        store.expire("key", 1)
+        clock.advance(1)
+
+        self.assertEqual(0, store.database_size())
+        self.assertEqual(0, store.used_memory)
+        self.assertEqual(0, store.evicted_keys)
 
 
 if __name__ == "__main__":
