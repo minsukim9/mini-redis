@@ -21,16 +21,22 @@ python3 -m unittest discover -s tests -v
 ```text
 .
 ├── mini_redis.py
-├── engine.py
-├── cli.py
-├── doubly_linked_list.py
-├── chained_hash_map.py
-├── min_heap.py
-├── dynamic_array.py
-├── stack_queue_deque.py
-├── binary_tree.py
-├── bst.py
-├── pubsub.py
+├── README.md
+├── modules/
+│   ├── __init__.py
+│   ├── engine.py
+│   ├── cli.py
+│   ├── doubly_linked_list.py
+│   ├── chained_hash_map.py
+│   ├── min_heap.py
+│   ├── dynamic_array.py
+│   ├── stack_queue_deque.py
+│   ├── binary_tree.py
+│   ├── bst.py
+│   └── pubsub.py
+├── docs/
+│   ├── MINI_REDIS_HANDOFF.md
+│   └── STACK_QUEUE_DEQUE.md
 └── tests/
 ```
 
