@@ -1,6 +1,6 @@
 import unittest
 
-from min_heap import MinHeap
+from modules.min_heap import MinHeap
 
 
 class MinHeapTests(unittest.TestCase):
