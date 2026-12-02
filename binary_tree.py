@@ -1,8 +1,8 @@
-"""A small binary tree with common traversal methods."""
+"""일반적인 순회 기능을 제공하는 이진 트리입니다."""
 
 
 class TreeNode:
-    """A node in a binary tree."""
+    """이진 트리의 노드입니다."""
 
     __slots__ = ("value", "left", "right")
 
@@ -13,7 +13,7 @@ class TreeNode:
 
 
 class BinaryTree:
-    """A general binary tree."""
+    """일반 이진 트리입니다."""
 
     __slots__ = ("root",)
 
@@ -21,25 +21,25 @@ class BinaryTree:
         self.root = root
 
     def preorder(self):
-        """Return values in root-left-right order."""
+        """루트-왼쪽-오른쪽 순서의 값을 반환합니다."""
         result = []
         self._visit_preorder(self.root, result)
         return result
 
     def inorder(self):
-        """Return values in left-root-right order."""
+        """왼쪽-루트-오른쪽 순서의 값을 반환합니다."""
         result = []
         self._visit_inorder(self.root, result)
         return result
 
     def postorder(self):
-        """Return values in left-right-root order."""
+        """왼쪽-오른쪽-루트 순서의 값을 반환합니다."""
         result = []
         self._visit_postorder(self.root, result)
         return result
 
     def level_order(self):
-        """Return values level by level, left to right."""
+        """각 레벨을 왼쪽부터 순회한 값을 반환합니다."""
         if self.root is None:
             return []
         result = []
