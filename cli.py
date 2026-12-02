@@ -78,6 +78,11 @@ class CommandProcessor:
     def execute(self, line):
         """명령 한 줄을 실행해 출력 목록과 종료 여부를 반환합니다."""
         try:
+            line.encode("utf-8")
+        except UnicodeEncodeError:
+            return ["(error) ERR invalid UTF-8 input"], False
+
+        try:
             tokens = tokenize(line)
         except ValueError:
             return ["(error) ERR unterminated quote"], False
