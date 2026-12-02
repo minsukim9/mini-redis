@@ -3,11 +3,15 @@ import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
-from cli import run_repl, tokenize
+from cli import CommandProcessor, run_repl, tokenize
 from engine import MiniRedis
+from pubsub import PubSubManager
 
 
 class CliTests(unittest.TestCase):
+    def make_processor(self):
+        return CommandProcessor(MiniRedis(), PubSubManager())
+
     def test_quoted_values_are_single_tokens(self):
         self.assertEqual(
             ["SET", "user:1", "hello world"],
@@ -32,7 +36,7 @@ class CliTests(unittest.TestCase):
         output = io.StringIO()
         with patch("builtins.input", side_effect=lines):
             with redirect_stdout(output):
-                run_repl(MiniRedis())
+                run_repl(self.make_processor())
         text = output.getvalue()
         self.assertIn("OK", text)
         self.assertIn('"Alice"', text)
@@ -43,7 +47,7 @@ class CliTests(unittest.TestCase):
     def test_unknown_cmd(self):
         with patch("builtins.input", side_effect=["HELLO", "QUIT"]):
             with redirect_stdout(io.StringIO()) as output:
-                run_repl(MiniRedis())
+                run_repl(self.make_processor())
         self.assertIn("(error) ERR unknown command 'HELLO'", output.getvalue())
 
     def test_repl_ttl_memory_and_pubsub_flow(self):
@@ -62,7 +66,7 @@ class CliTests(unittest.TestCase):
         output = io.StringIO()
         with patch("builtins.input", side_effect=lines):
             with redirect_stdout(output):
-                run_repl(MiniRedis())
+                run_repl(self.make_processor())
 
         self.assertEqual(
             [
@@ -76,6 +80,7 @@ class CliTests(unittest.TestCase):
                 "maxmemory:100",
                 "evicted_keys:0",
                 'Subscribed to channel "news"',
+                'message "news" "hello world"',
                 "(integer) 1",
             ],
             output.getvalue().splitlines(),
@@ -91,7 +96,7 @@ class CliTests(unittest.TestCase):
         output = io.StringIO()
         with patch("builtins.input", side_effect=lines):
             with redirect_stdout(output):
-                run_repl(MiniRedis())
+                run_repl(self.make_processor())
 
         self.assertEqual(
             [
@@ -101,6 +106,29 @@ class CliTests(unittest.TestCase):
             ],
             output.getvalue().splitlines(),
         )
+
+    def test_command_processor_can_run_without_console_io(self):
+        processor = self.make_processor()
+        self.assertEqual((["OK"], False), processor.execute("SET key value"))
+        self.assertEqual((['"value"'], False), processor.execute("GET key"))
+        self.assertEqual(([], True), processor.execute("QUIT"))
+
+    def test_unterminated_quote_returns_error(self):
+        processor = self.make_processor()
+        self.assertEqual(
+            (["(error) ERR unterminated quote"], False),
+            processor.execute('SET key "value'),
+        )
+
+    def test_repl_accepts_injected_io(self):
+        commands = iter(["SET key value", "GET key", "QUIT"])
+        output = []
+        run_repl(
+            self.make_processor(),
+            reader=lambda prompt: next(commands),
+            writer=output.append,
+        )
+        self.assertEqual(["OK", '"value"'], output)
 
 
 if __name__ == "__main__":
