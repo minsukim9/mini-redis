@@ -4,7 +4,7 @@
 자료구조의 동작 원리를 드러내기 위해 Python 내장 hash와 dict를 사용하지 않습니다.
 """
 
-from doubly_linked_list import DoublyLinkedList
+from .doubly_linked_list import DoublyLinkedList
 
 
 class ChainedHashMap:
