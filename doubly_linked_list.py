@@ -1,24 +1,24 @@
-"""A small doubly linked list used by the Mini Redis LRU tracker.
+"""Mini Redis의 LRU 추적에 사용하는 이중 연결 리스트입니다.
 
-The list supports constant-time insertion and removal at both ends as well
-as constant-time removal of an arbitrary node.  Nodes are reused by
-``move_to_front`` so callers can keep a stable reference to the node.
+양 끝 삽입과 삭제, 지정 노드 삭제를 O(1)에 수행합니다.
+``move_to_front``는 기존 노드를 재사용하므로 외부의 노드 참조가 유지됩니다.
 """
 
 
 class LinkedListNode:
-    """Node of a doubly linked list."""
+    """이중 연결 리스트의 노드입니다."""
 
-    __slots__ = ("prev", "next", "data")
+    __slots__ = ("prev", "next", "data", "_owner")
 
     def __init__(self, data):
         self.prev = None
         self.next = None
         self.data = data
+        self._owner = None
 
 
 class DoublyLinkedList:
-    """Doubly linked list with head and tail pointers."""
+    """머리와 꼬리 포인터를 관리하는 이중 연결 리스트입니다."""
 
     __slots__ = ("head", "tail", "_size")
 
@@ -29,12 +29,13 @@ class DoublyLinkedList:
 
     @property
     def size(self):
-        """Number of nodes currently stored in the list."""
+        """현재 리스트에 들어 있는 노드 수를 반환합니다."""
         return self._size
 
     def insert_front(self, data):
-        """Insert ``data`` at the front and return the new node."""
+        """``data``를 맨 앞에 넣고 새 노드를 반환합니다."""
         node = LinkedListNode(data)
+        node._owner = self
         if self.head is None:
             self.head = node
             self.tail = node
@@ -46,8 +47,9 @@ class DoublyLinkedList:
         return node
 
     def insert_back(self, data):
-        """Insert ``data`` at the back or tail and return the new node."""
+        """``data``를 맨 뒤에 넣고 새 노드를 반환합니다."""
         node = LinkedListNode(data)
+        node._owner = self
         if self.tail is None:
             self.head = node
             self.tail = node
@@ -59,19 +61,20 @@ class DoublyLinkedList:
         return node
 
     def remove_front(self):
-        """Remove and return the data at the front, or ``None`` if empty."""
+        """맨 앞 데이터를 삭제해 반환하며, 비어 있으면 ``None``을 반환합니다."""
         if self.head is None:
             return None
         return self.remove_node(self.head)
 
     def remove_back(self):
-        """Remove and return the data at the back, or ``None`` if empty."""
+        """맨 뒤 데이터를 삭제해 반환하며, 비어 있으면 ``None``을 반환합니다."""
         if self.tail is None:
             return None
         return self.remove_node(self.tail)
 
     def remove_node(self, node):
-        """Detach ``node`` from the list and return its data."""
+        """소속 노드를 분리해 데이터를 반환합니다."""
+        self._validate_owner(node)
         if node.prev is not None:
             node.prev.next = node.next
         else:
@@ -84,19 +87,15 @@ class DoublyLinkedList:
 
         node.prev = None
         node.next = None
+        node._owner = None
         self._size -= 1
         return node.data
 
     def move_to_front(self, node):
-        """Move an existing node to the front without replacing it."""
+        """기존 노드를 교체하지 않고 맨 앞으로 이동합니다."""
+        self._validate_owner(node)
         if node is self.head:
             return
-        if node.prev is None or node.next is None:
-            # A node can legitimately be the tail; handle it explicitly.
-            if node.prev is None and node is not self.head:
-                raise ValueError("node is not part of this list")
-            if node.next is None and node is not self.tail:
-                raise ValueError("node is not part of this list")
 
         prev = node.prev
         nxt = node.next
@@ -118,16 +117,33 @@ class DoublyLinkedList:
         self.head = node
 
     def peek_front(self):
-        """Return the data at the front, or ``None`` when empty."""
+        """맨 앞 데이터를 반환하며, 비어 있으면 ``None``을 반환합니다."""
         if self.head is None:
             return None
         return self.head.data
 
     def peek_back(self):
-        """Return the data at the tail, or ``None`` when empty."""
+        """맨 뒤 데이터를 반환하며, 비어 있으면 ``None``을 반환합니다."""
         if self.tail is None:
             return None
         return self.tail.data
+
+    def clear(self):
+        """모든 노드를 분리해 리스트를 비웁니다."""
+        node = self.head
+        while node is not None:
+            next_node = node.next
+            node.prev = None
+            node.next = None
+            node._owner = None
+            node = next_node
+        self.head = None
+        self.tail = None
+        self._size = 0
+
+    def _validate_owner(self, node):
+        if not isinstance(node, LinkedListNode) or node._owner is not self:
+            raise ValueError("node is not part of this list")
 
 
 __all__ = ["LinkedListNode", "DoublyLinkedList"]
