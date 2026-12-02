@@ -25,18 +25,9 @@ class ChainedHashMapTests(unittest.TestCase):
         self.assertIsNone(table.remove("beta"))
 
     def test_collision_is_resolved_by_chaining(self):
-        table = ChainedHashMap(initial_capacity=4)
-        first = None
-        second = None
-        for candidate in range(20):
-            key = "key-" + str(candidate)
-            if first is None:
-                first = key
-            else:
-                if table._bucket_index(first) == table._bucket_index(key):
-                    second = key
-                    break
-        self.assertIsNotNone(second)
+        table = ChainedHashMap(initial_capacity=1)
+        first = "first"
+        second = "second"
         table.put(first, "one")
         table.put(second, "two")
         self.assertEqual("one", table.get(first))
@@ -68,6 +59,17 @@ class ChainedHashMapTests(unittest.TestCase):
         self.assertEqual(1, table.get("a"))
         self.assertEqual(3, table.get("c"))
         self.assertEqual(2, table.size)
+
+    def test_clear_allows_reuse(self):
+        table = ChainedHashMap(initial_capacity=1)
+        table.put("a", 1)
+        table.put("b", 2)
+        table.clear()
+
+        self.assertEqual(0, table.size)
+        self.assertEqual([], table.keys())
+        table.put("new", 3)
+        self.assertEqual(3, table.get("new"))
 
 
 if __name__ == "__main__":
