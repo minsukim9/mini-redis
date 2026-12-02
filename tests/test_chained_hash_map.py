@@ -1,6 +1,6 @@
 import unittest
 
-from chained_hash_map import ChainedHashMap
+from modules.chained_hash_map import ChainedHashMap
 
 
 class ChainedHashMapTests(unittest.TestCase):
