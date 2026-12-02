@@ -1,6 +1,6 @@
 import unittest
 
-from engine import MemoryLimitError, MiniRedis
+from modules.engine import MemoryLimitError, MiniRedis
 
 
 class FakeClock:
