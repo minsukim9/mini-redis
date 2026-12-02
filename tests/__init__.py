@@ -1,1 +1,1 @@
-"""Tests for the Mini Redis implementation."""
+"""Mini Redis 구현을 검증하는 테스트 패키지입니다."""
