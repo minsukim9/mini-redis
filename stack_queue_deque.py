@@ -1,10 +1,10 @@
-"""Simple demonstrations of stacks, queues, and double-ended queues."""
+"""스택, 큐, 덱의 기본 동작을 구현합니다."""
 
 from dynamic_array import DynamicArray
 
 
 class Stack:
-    """LIFO container implemented with a dynamic array."""
+    """동적 배열로 구현한 후입선출 컨테이너입니다."""
 
     def __init__(self):
         self._items = DynamicArray()
@@ -27,7 +27,7 @@ class Stack:
 
 
 class Queue:
-    """FIFO container using a dynamic array and a read cursor."""
+    """동적 배열과 읽기 위치를 사용하는 선입선출 컨테이너입니다."""
 
     def __init__(self):
         self._items = DynamicArray()
@@ -41,6 +41,9 @@ class Queue:
             raise IndexError("dequeue from an empty queue")
         value = self._items.get(self._head)
         self._head += 1
+        if self._head == len(self._items):
+            self._items.clear()
+            self._head = 0
         return value
 
     def peek(self):
@@ -53,7 +56,7 @@ class Queue:
 
 
 class Deque:
-    """Double-ended queue implemented with a plain Python list."""
+    """Python 리스트로 구현한 양방향 큐입니다."""
 
     def __init__(self):
         self._items = []
