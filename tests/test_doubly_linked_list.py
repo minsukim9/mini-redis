@@ -71,6 +71,37 @@ class DoublyLinkedListTests(unittest.TestCase):
         self.assertIsNone(linked_list.remove_front())
         self.assertIsNone(linked_list.remove_back())
 
+    def test_foreign_and_removed_nodes_are_rejected(self):
+        first = DoublyLinkedList()
+        second = DoublyLinkedList()
+        node = first.insert_back("value")
+
+        with self.assertRaises(ValueError):
+            second.remove_node(node)
+        self.assertEqual(1, first.size)
+        self.assertEqual(0, second.size)
+
+        first.remove_node(node)
+        with self.assertRaises(ValueError):
+            first.remove_node(node)
+        with self.assertRaises(ValueError):
+            first.move_to_front(node)
+        self.assertEqual(0, first.size)
+
+    def test_clear_detaches_all_nodes(self):
+        linked_list = DoublyLinkedList()
+        first = linked_list.insert_back("a")
+        second = linked_list.insert_back("b")
+        linked_list.clear()
+
+        self.assertEqual(0, linked_list.size)
+        self.assertIsNone(linked_list.head)
+        self.assertIsNone(linked_list.tail)
+        with self.assertRaises(ValueError):
+            linked_list.remove_node(first)
+        with self.assertRaises(ValueError):
+            linked_list.move_to_front(second)
+
     def _values(self, linked_list):
         values = []
         node = linked_list.head
