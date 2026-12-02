@@ -1,11 +1,13 @@
-"""Entry point for the Mini Redis command-line interface."""
+"""Mini Redis 명령줄 인터페이스의 실행 진입점입니다."""
 
-from cli import run_repl
+from cli import CommandProcessor, run_repl
 from engine import MiniRedis
+from pubsub import PubSubManager
 
 
 def main():
-    run_repl(MiniRedis())
+    processor = CommandProcessor(MiniRedis(), PubSubManager())
+    run_repl(processor)
 
 
 if __name__ == "__main__":
