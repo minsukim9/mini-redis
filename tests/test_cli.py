@@ -109,8 +109,8 @@ class CliTests(unittest.TestCase):
 
     def test_command_processor_can_run_without_console_io(self):
         processor = self.make_processor()
-        self.assertEqual((["OK"], False), processor.execute("SET key value"))
-        self.assertEqual((['"value"'], False), processor.execute("GET key"))
+        self.assertEqual((["OK"], False), processor.execute("set key value"))
+        self.assertEqual((['"value"'], False), processor.execute("get key"))
         self.assertEqual(([], True), processor.execute("QUIT"))
 
     def test_unterminated_quote_returns_error(self):
@@ -118,6 +118,13 @@ class CliTests(unittest.TestCase):
         self.assertEqual(
             (["(error) ERR unterminated quote"], False),
             processor.execute('SET key "value'),
+        )
+
+    def test_invalid_utf8_input_returns_error(self):
+        processor = self.make_processor()
+        self.assertEqual(
+            (["(error) ERR invalid UTF-8 input"], False),
+            processor.execute("\udcff\udcfeSET name 1"),
         )
 
     def test_repl_accepts_injected_io(self):
