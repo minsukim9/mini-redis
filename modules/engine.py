@@ -3,9 +3,9 @@
 import math
 import time
 
-from chained_hash_map import ChainedHashMap
-from doubly_linked_list import DoublyLinkedList
-from min_heap import MinHeap
+from .chained_hash_map import ChainedHashMap
+from .doubly_linked_list import DoublyLinkedList
+from .min_heap import MinHeap
 
 
 class MemoryLimitError(Exception):
