@@ -2,8 +2,8 @@
 
 import re
 
-from chained_hash_map import ChainedHashMap
-from engine import MemoryLimitError
+from .chained_hash_map import ChainedHashMap
+from .engine import MemoryLimitError
 
 
 _INTEGER_PATTERN = re.compile(r"^[+-]?[0-9]+$")
