@@ -1,0 +1,137 @@
+import time
+import unittest
+
+from engine import MemoryLimitError, MiniRedis
+
+
+class MiniRedisCoreTests(unittest.TestCase):
+    def test_set_get_overwrite_delete(self):
+        store = MiniRedis()
+        store.set_value("user:1", "Alice")
+        self.assertEqual("Alice", store.get_value("user:1"))
+        self.assertTrue(store.key_exists("user:1"))
+        self.assertEqual(1, store.database_size())
+
+        store.set_value("user:1", "Alicia")
+        self.assertEqual("Alicia", store.get_value("user:1"))
+        self.assertEqual(1, store.database_size())
+
+        self.assertEqual(1, store.delete_key("user:1"))
+        self.assertIsNone(store.get_value("user:1"))
+        self.assertFalse(store.key_exists("user:1"))
+        self.assertEqual(0, store.delete_key("user:1"))
+        self.assertEqual(0, store.database_size())
+
+    def test_empty_string_value_is_not_none(self):
+        store = MiniRedis()
+        store.set_value("key", "")
+        self.assertEqual("", store.get_value("key"))
+        self.assertTrue(store.key_exists("key"))
+
+    def test_lru_eviction_count_and_bytes(self):
+        store = MiniRedis()
+        store.set_max_memory(10)
+        store.set_value("a", "aa")  # 3 bytes
+        store.set_value("b", "bb")  # 3 bytes
+        store.set_value("c", "cc")  # 3 bytes
+        self.assertEqual(9, store.used_memory)
+
+        store.set_value("d", "dd")  # 3 bytes; current total 12
+        self.assertEqual(9, store.used_memory)
+        self.assertIsNone(store.get_value("a"))
+        self.assertEqual("bb", store.get_value("b"))
+        self.assertEqual("cc", store.get_value("c"))
+        self.assertEqual("dd", store.get_value("d"))
+        self.assertEqual(1, store.evicted_keys)
+
+    def test_get_promotes_entry_to_lru_head(self):
+        store = MiniRedis()
+        store.set_max_memory(5)
+        store.set_value("a", "x")
+        store.set_value("b", "y")
+        self.assertEqual("x", store.get_value("a"))
+        store.set_value("c", "z")
+        self.assertEqual("x", store.get_value("a"))
+        self.assertIsNone(store.get_value("b"))
+        self.assertEqual("z", store.get_value("c"))
+
+    def test_single_entry_larger_than_limit_is_rejected(self):
+        store = MiniRedis()
+        store.set_max_memory(4)
+        store.set_value("a", "x")
+        before = store.used_memory
+        with self.assertRaises(MemoryLimitError):
+            store.set_value("key", "value")
+        self.assertEqual("x", store.get_value("a"))
+        self.assertEqual(before, store.used_memory)
+        self.assertEqual(0, store.evicted_keys)
+
+    def test_unicode_memory_is_measured_in_utf8_bytes(self):
+        store = MiniRedis()
+        key = "한"
+        value = "값"
+        self.assertEqual(3, len(key.encode("utf-8")))
+        self.assertEqual(3, len(value.encode("utf-8")))
+        store.set_value(key, value)
+        self.assertEqual(6, store.used_memory)
+
+    def test_ttl_removal_and_no_lru_promotion(self):
+        store = MiniRedis()
+        store.set_value("expire", "value")
+        self.assertEqual(1, store.expire("expire", 0.05))
+        self.assertEqual(1, store.remaining_ttl("expire"))
+        time.sleep(0.08)
+        self.assertIsNone(store.get_value("expire"))
+        self.assertEqual(-2, store.remaining_ttl("expire"))
+        self.assertEqual(0, store.key_exists("expire"))
+
+    def test_set_replaces_ttl(self):
+        store = MiniRedis()
+        store.set_value("key", "old")
+        store.expire("key", 60)
+        store.set_value("key", "new")
+        self.assertEqual(-1, store.remaining_ttl("key"))
+        self.assertEqual("new", store.get_value("key"))
+
+    def test_collection_queries_purge_expired_entries(self):
+        store = MiniRedis()
+        store.set_value("expired", "value")
+        store.set_value("live", "value")
+        store.expire("expired", 0.02)
+        time.sleep(0.04)
+
+        self.assertEqual(1, store.database_size())
+        self.assertEqual(["live"], store.all_keys())
+        self.assertEqual((9, 0, 0), store.memory_info())
+
+    def test_stale_ttl_event_does_not_remove_newer_expiry(self):
+        store = MiniRedis()
+        store.set_value("key", "value")
+        store.expire("key", 0.02)
+        store.expire("key", 60)
+        time.sleep(0.04)
+
+        self.assertEqual(1, store.database_size())
+        self.assertEqual("value", store.get_value("key"))
+        self.assertGreater(store.remaining_ttl("key"), 0)
+
+    def test_expire_missing_key(self):
+        store = MiniRedis()
+        self.assertEqual(0, store.expire("missing", 10))
+
+    def test_expire_nonpositive_deletes_immediately(self):
+        store = MiniRedis()
+        store.set_value("key", "value")
+        self.assertEqual(1, store.expire("key", 0))
+        self.assertIsNone(store.get_value("key"))
+        self.assertEqual(-2, store.remaining_ttl("key"))
+
+    def test_maxmemory_below_single_entry(self):
+        store = MiniRedis()
+        store.set_max_memory(3)
+        with self.assertRaises(MemoryLimitError):
+            store.set_value("key", "value")
+
+
+if __name__ == "__main__":
+    unittest.main()
