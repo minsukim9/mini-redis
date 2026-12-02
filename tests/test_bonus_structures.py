@@ -49,6 +49,10 @@ class ControlFlowTests(unittest.TestCase):
         queue.enqueue("b")
         self.assertEqual("a", queue.dequeue())
         self.assertEqual("b", queue.dequeue())
+        queue.enqueue("c")
+        self.assertEqual("c", queue.peek())
+        self.assertEqual("c", queue.dequeue())
+        self.assertEqual(0, len(queue))
 
     def test_deque_both_ends(self):
         deque = Deque()
@@ -107,6 +111,18 @@ class PubSubTests(unittest.TestCase):
         self.assertEqual(1, manager.subscriber_count("news"))
         self.assertEqual(1, manager.publish("news", "again"))
         self.assertEqual("again", news.dequeue())
+
+    def test_callback_subscription_does_not_buffer_messages(self):
+        manager = PubSubManager()
+        received = []
+        subscription = manager.subscribe(
+            "news",
+            lambda channel, message: received.append((channel, message)),
+        )
+
+        self.assertEqual(1, manager.publish("news", "hello"))
+        self.assertEqual([("news", "hello")], received)
+        self.assertEqual(0, subscription.pending())
 
 
 if __name__ == "__main__":
