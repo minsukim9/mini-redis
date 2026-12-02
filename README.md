@@ -35,3 +35,12 @@ python3 -m unittest discover -s tests -v
 ```
 
 보너스 과제로 동적 배열, Stack/Queue/Deque, 이진 트리 순회, BST, Pub/Sub를 구현했습니다. 상세 설계는 `MINI_REDIS_HANDOFF.md`, 자료구조 비교는 `STACK_QUEUE_DEQUE.md`를 참고하세요.
+
+## 설계
+
+- `MiniRedis`: 저장소, TTL, LRU와 메모리 정책 조정
+- `CommandProcessor`: 명령 검증, 실행과 결과 형식 생성
+- `run_repl`: 입력과 출력 흐름 제어
+- `mini_redis.py`: 의존 객체 생성과 조립
+
+시스템 시간, 저장소, Pub/Sub, 입출력을 외부에서 주입할 수 있어 핵심 로직을 콘솔이나 실제 시간과 분리해 테스트할 수 있습니다.
