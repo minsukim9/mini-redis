@@ -1,6 +1,6 @@
 import unittest
 
-from doubly_linked_list import DoublyLinkedList
+from modules.doubly_linked_list import DoublyLinkedList
 
 
 class DoublyLinkedListTests(unittest.TestCase):
