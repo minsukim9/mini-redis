@@ -1,8 +1,8 @@
 """Mini Redis 명령줄 인터페이스의 실행 진입점입니다."""
 
-from cli import CommandProcessor, run_repl
-from engine import MiniRedis
-from pubsub import PubSubManager
+from modules.cli import CommandProcessor, run_repl
+from modules.engine import MiniRedis
+from modules.pubsub import PubSubManager
 
 
 def main():
