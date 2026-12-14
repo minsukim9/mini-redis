@@ -258,6 +258,7 @@ flowchart TB
 
 | 문서 | 설명 |
 | :--- | :--- |
+| [`docs/PROJECT_GUIDE.md`](docs/PROJECT_GUIDE.md) | 프로젝트 설명 순서, 명령 처리 흐름, 발표 구성과 수동 검증 시나리오 |
 | [`docs/MINI_REDIS_HANDOFF.md`](docs/MINI_REDIS_HANDOFF.md) | 구현 제약, SOLID 설계 원칙, 핵심 불변식 및 검증 항목 정리 |
 | [`docs/EXTENSION_DESIGN.md`](docs/EXTENSION_DESIGN.md) | LFU 전환, 100,000+ 규모 확장, 실메모리 측정 및 채점 보정 설계 |
 | [`docs/STACK_QUEUE_DEQUE.md`](docs/STACK_QUEUE_DEQUE.md) | 스택 · 큐 · 덱 구현 구조 비교 및 연산별 시간 복잡도 분석 |
@@ -281,6 +282,7 @@ week5-1/
 │   ├── binary_tree.py             # 일반 이진 트리 및 4종 순회
 │   └── bst.py                     # 이진 탐색 트리 (삽입 · 탐색 · 삭제)
 ├── docs/
+│   ├── PROJECT_GUIDE.md            # 프로젝트 설명 · 발표 · 수동 검증 시나리오
 │   ├── MINI_REDIS_HANDOFF.md      # 설계 원칙 · 불변식 · 구현 인수인계
 │   ├── EXTENSION_DESIGN.md        # LFU · 100k 확장 · 실메모리 모델 설계
 │   └── STACK_QUEUE_DEQUE.md       # 스택 · 큐 · 덱 비교 및 복잡도 분석

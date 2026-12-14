@@ -64,6 +64,7 @@ python3 -m unittest discover -s tests -v
 │   ├── bst.py
 │   └── pubsub.py
 ├── docs/
+│   ├── PROJECT_GUIDE.md
 │   ├── MINI_REDIS_HANDOFF.md
 │   ├── EXTENSION_DESIGN.md
 │   └── STACK_QUEUE_DEQUE.md
@@ -174,3 +175,7 @@ python3 -m unittest discover -s tests -v
 - 100,000개 이상에서 예상되는 해시 충돌, 재해시, TTL, GC, I/O 병목과 프로파일링 지점
 - 샤딩, 멀티프로세스 병렬화, 비동기 I/O와 backpressure 적용 방향
 - Python 객체와 슬롯 오버헤드를 포함한 실메모리 모델 및 채점 보정 절차
+
+## 설명 및 검증 가이드
+
+프로젝트의 전체 실행 흐름, 발표 순서, 기능별 수동 검증 시나리오와 예상 결과는 [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md)에 정리되어 있습니다.
