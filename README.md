@@ -9,7 +9,7 @@
 ![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-DC382D?style=for-the-badge&logo=redis&logoColor=white)
 ![Core](https://img.shields.io/badge/Core-HashMap%20%C2%B7%20DLL%20%C2%B7%20MinHeap-1E293B?style=for-the-badge)
-![Tests](https://img.shields.io/badge/Unit%20Tests-51%20Passed-16A34A?style=for-the-badge&logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/Unit%20Tests-52%20Passed-16A34A?style=for-the-badge&logo=pytest&logoColor=white)
 
 <br/>
 
@@ -298,7 +298,7 @@ week5-1/
 
 ## 테스트
 
-Python 표준 `unittest`로 **총 51개의 단위 테스트**를 실행해 전체 모듈의 동작과 경계 조건을 검증합니다.
+Python 표준 `unittest`로 **총 52개의 단위 테스트**를 실행해 전체 모듈의 동작과 경계 조건을 검증합니다.
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -310,6 +310,6 @@ python3 -m unittest discover -s tests -v
 | [`tests/test_doubly_linked_list.py`](tests/test_doubly_linked_list.py) | `8` | 양 끝 삽입/삭제, 단일 노드 경계, `move_to_front` 동일성 유지, 타 리스트·삭제 노드 거부 |
 | [`tests/test_min_heap.py`](tests/test_min_heap.py) | `4` | 힙 순서 복원, `peek` 비파괴 동작, 빈 힙 `IndexError` |
 | [`tests/test_engine.py`](tests/test_engine.py) | `15` | 가짜 시계(`clock`) 기반 TTL 경계·Stale Event, LRU 승격/축출, UTF-8 메모리 계산, OOM 원자성 |
-| [`tests/test_cli.py`](tests/test_cli.py) | `9` | 따옴표 토크나이징, 잘못된 UTF-8/닫히지 않은 따옴표 오류, OOM 출력, 주입 I/O REPL 흐름 |
+| [`tests/test_cli.py`](tests/test_cli.py) | `10` | 따옴표 토크나이징, 잘못된 UTF-8/닫히지 않은 따옴표 오류, OOM 출력, Ctrl+C 종료, 주입 I/O REPL 흐름 |
 | [`tests/test_bonus_structures.py`](tests/test_bonus_structures.py) | `9` | `DynamicArray`, `Stack`, `Queue`, `Deque`, `BinaryTree`, `BinarySearchTree`, `PubSubManager` |
-| **합계** | **51** | **전체 통과 (`OK`)** |
+| **합계** | **52** | **전체 통과 (`OK`)** |
