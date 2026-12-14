@@ -220,6 +220,9 @@ def run_repl(processor, reader=None, writer=None):
             line = reader("mini-redis> ")
         except EOFError:
             break
+        except KeyboardInterrupt:
+            writer("")
+            break
 
         output_lines, should_exit = processor.execute(line)
         for output_line in output_lines:
