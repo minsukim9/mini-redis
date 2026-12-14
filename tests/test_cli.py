@@ -137,6 +137,19 @@ class CliTests(unittest.TestCase):
         )
         self.assertEqual(["OK", '"value"'], output)
 
+    def test_repl_exits_cleanly_on_keyboard_interrupt(self):
+        output = []
+
+        def interrupt_reader(prompt):
+            raise KeyboardInterrupt
+
+        run_repl(
+            self.make_processor(),
+            reader=interrupt_reader,
+            writer=output.append,
+        )
+        self.assertEqual([""], output)
+
 
 if __name__ == "__main__":
     unittest.main()
